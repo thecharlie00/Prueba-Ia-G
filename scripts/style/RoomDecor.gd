@@ -7,11 +7,11 @@ extends Node3D
 
 const WALL := Color("efe5d6")
 const TRIM := Color("d9c4a6")
-const RUG := Color("9fb3c4")
-const RUG_EDGE := Color("7d93a6")
+const RUG := Color("5f6a9c")
+const RUG_EDGE := Color("47507e")
 const GLASS := Color("bfe3ff")
 const LAMP_SHADE := Color("e39a63")
-const WARM_SPOT := Color("ffe4b5")
+const WARM_SPOT := Color("ffd59c")
 const BOOKS := [Color("ff6b5e"), Color("4d7cfe"), Color("ffc83d"), Color("3fcf8e"), Color("8a7fd6")]
 const DONE_META := &"toon_style_applied"
 
@@ -212,10 +212,11 @@ func _table_lamp() -> void:
 	spot.position = Vector3(0.0, -0.15, 0.0)
 	spot.rotation_degrees.x = -90.0
 	spot.light_color = WARM_SPOT
-	spot.light_energy = 0.44
+	# La lámpara es la luz principal de la mesa: un círculo cálido que llega a los personajes.
+	spot.light_energy = 1.45
 	spot.spot_range = 11.5
-	spot.spot_angle = 54.0
-	spot.spot_attenuation = 1.45
+	spot.spot_angle = 58.0
+	spot.spot_attenuation = 1.15
 	spot.shadow_enabled = false
 	lamp.add_child(spot)
 

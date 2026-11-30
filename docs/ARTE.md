@@ -24,9 +24,9 @@ La fuente de verdad es [`scripts/style/Palette.gd`](../scripts/style/Palette.gd)
 | `LAVENDER` | `#c9c5ef` | Texto secundario sobre paneles |
 | `MUTED` | `#8b87b3` | Controles desactivados |
 
-Habitación (`RoomDecor.gd`): pared crema `#efe5d6`, zócalo `#d9c4a6` y alfombra azul grisáceo `#9fb3c4`, fría para que la mesa cálida destaque. Colores de jugador algo menos saturados que antes (`#ee6f60`, `#5a8ae8`, `#58c08f`, `#f5c549`).
+Habitación (`RoomDecor.gd`): pared crema `#efe5d6`, zócalo `#d9c4a6` y alfombra índigo apagado `#5f6a9c` (borde `#47507e`): fría y oscura para enmarcar la mesa cálida, sin competir con las fichas rojas. Colores de jugador algo menos saturados que antes (`#ee6f60`, `#5a8ae8`, `#58c08f`, `#f5c549`).
 
-Luz: sol cálido `#fff1d9` (energía 0,52, sombras difuminadas al 42 %) y mucha luz ambiente clara `#ece7f3` (0,56). El lado en sombra conserva su color: nada de negros ni de blancos quemados.
+Luz «noche de juegos»: la lámpara colgante sobre la mesa (`#ffd59c`, energía 1,45) es la luz principal; el sol cálido `#fff1d9` queda en 0,28 (sombras difuminadas al 42 %) y la luz ambiente `#ece7f3` en 0,36, con algo más de viñeta (0,3). La habitación queda en penumbra suave y la mesa, con sus personajes, es el centro de cada captura. El lado en sombra conserva su color: nada de negros ni de blancos quemados.
 
 **Reglas de color**
 - Nunca transmitir información solo con color: los jugadores y las fichas llevan número o letra (ya se hace en ludo, ajedrez y la isla).
@@ -127,9 +127,25 @@ El panel lateral se sustituye por información en la propia mesa ([`scripts/ui/T
 - **Barra de acciones** abajo y **cajón «Partida»** con guardar, cargar, cambiar de modo y ajustes.
 - La isla y el ludo conservan su panel de acciones, ya con la paleta, y tienen a los jugadores sentados a la mesa.
 
+## Personajes y dirección «noche de juegos»
+
+Decisión de noviembre de 2026, tras mirar el mercado: los juegos de mesa digitales que venden
+(Liar's Bar, Clubhouse Games) ponen personajes con carácter alrededor de la mesa; los
+simuladores neutros (Tabletop Playground) apenas venden. Y los éxitos «para jugar con amigos»
+(PEAK, Human Fall Flat) son cartoon, legibles, baratos de mover y graciosos en vídeo. Por eso:
+
+- **Ambiente de noche de juegos:** penumbra suave en la habitación y un círculo de luz cálida
+  sobre la mesa (ver Paleta). Encaja con la tendencia «cozy» sin perder legibilidad.
+- **Personajes protagonistas:** los muñecos de los asientos son un 22 % más grandes
+  (`TableSeats.AVATAR_SCALE`) para que asomen por encima de la mesa desde la cámara de juego;
+  sus rótulos mantienen el tamaño.
+- **Humor de mesa automático** (`SocialOverlay3D`): un seis se celebra («¡Toma!») y el rival se
+  lleva las manos a la cabeza; un uno le da risa a otro jugador; si una persona tarda más de
+  14 s, un bot le mete prisa (una vez por turno). Son gestos locales, no viajan por red.
+
 ## Habitación
 
-La mesa está en una habitación acogedora ([`scripts/style/RoomDecor.gd`](../scripts/style/RoomDecor.gd)), que se añade sola a cada escena con suelo. Tiene suelo de tablones de madera, una alfombra lavanda bajo la mesa, dos paredes con zócalo, una ventana con una nube, una estantería con libros de colores y una planta. Las paredes son de una sola cara: si la cámara gira por detrás, desaparecen en vez de tapar la mesa.
+La mesa está en una habitación acogedora ([`scripts/style/RoomDecor.gd`](../scripts/style/RoomDecor.gd)), que se añade sola a cada escena con suelo. Tiene suelo de tablones de madera, una alfombra índigo bajo la mesa, dos paredes con zócalo, una ventana con una nube, una estantería con libros de colores y una planta. Las paredes son de una sola cara: si la cámara gira por detrás, desaparecen en vez de tapar la mesa.
 
 ## Sonido
 

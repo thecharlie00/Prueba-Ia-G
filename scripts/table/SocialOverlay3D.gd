@@ -42,6 +42,14 @@ var _last_sent_pos := Vector3(999.0, 999.0, 999.0)
 var _last_sent_state := -1
 var _last_local_emote_ms := -5000
 var _clock := 0.0
+## Reacciones automáticas de los personajes (humor de mesa): a qué turno ya se ha metido
+## prisa, cuándo fue la última reacción y desde cuándo dura el turno actual.
+const REACTION_GAP := 3.5
+const HURRY_AFTER := 14.0
+var _last_reaction := -99.0
+var _turn_seat := -1
+var _turn_started := 0.0
+var _hurried := false
 
 var _ui_layer: CanvasLayer
 var _emote_toggle: Button
@@ -128,7 +136,74 @@ func _scan_dice() -> void:
 		return
 	for node in view.find_children("*", "Dice3D", true, false):
 		if node is Dice3D:
-			_dice_cache.append(node as Dice3D)
+			var die := node as Dice3D
+			_dice_cache.append(die)
+			if not die.result_ready.is_connected(_on_die_result):
+				die.result_ready.connect(_on_die_result)
+
+
+# --- Reacciones automáticas -------------------------------------------------
+# Los personajes reaccionan solos a lo que pasa en la mesa (como en los juegos de mesa con
+# amigos que funcionan en directo): un seis se celebra, un uno da risa a los demás y un bot
+# mete prisa si un jugador tarda mucho. Son solo gestos locales: no se envían por red.
+
+func _on_die_result(value: int) -> void:
+	if seats == null or seats.seats.is_empty() or _clock - _last_reaction < REACTION_GAP:
+		return
+	var roller := seats.active
+	if value >= 6:
+		_last_reaction = _clock
+		if roller >= 0:
+			seats.trigger_emote(roller, "victory")
+		var rival := _random_other(roller)
+		if rival >= 0:
+			get_tree().create_timer(0.45).timeout.connect(_late_emote.bind(rival, "shock"))
+	elif value == 1:
+		var rival := _random_other(roller)
+		if rival >= 0:
+			_last_reaction = _clock
+			seats.trigger_emote(rival, "laugh")
+
+
+func _late_emote(seat: int, emote_id: String) -> void:
+	if is_instance_valid(seats) and seat < seats.seats.size():
+		seats.trigger_emote(seat, emote_id)
+
+
+func _react_to_turns() -> void:
+	if seats == null or seats.seats.is_empty():
+		return
+	if seats.active != _turn_seat:
+		_turn_seat = seats.active
+		_turn_started = _clock
+		_hurried = false
+		return
+	if _hurried or _turn_seat < 0 or _clock - _turn_started < HURRY_AFTER:
+		return
+	if bool(seats.seats[_turn_seat].get("bot", false)):
+		return
+	_hurried = true
+	var bots: Array[int] = []
+	for i in seats.seats.size():
+		if i != _turn_seat and bool(seats.seats[i].get("bot", false)):
+			bots.append(i)
+	if not bots.is_empty():
+		_last_reaction = _clock
+		seats.trigger_emote(bots[randi() % bots.size()], "hurry")
+
+
+## Otro asiento al azar que no sea `seat` (preferiblemente un bot), o -1.
+func _random_other(seat: int) -> int:
+	var others: Array[int] = []
+	var bots: Array[int] = []
+	for i in seats.seats.size():
+		if i == seat:
+			continue
+		others.append(i)
+		if bool(seats.seats[i].get("bot", false)):
+			bots.append(i)
+	var pool := bots if not bots.is_empty() else others
+	return pool[randi() % pool.size()] if not pool.is_empty() else -1
 
 
 func _seat_color(seat_idx: int) -> Color:
@@ -518,6 +593,9 @@ func _process(delta: float) -> void:
 		_dice_scan_timer = 0.0
 		if net_table == null or grabber == null or seats == null:
 			_discover_links()
+		else:
+			# Dados que aparecen más tarde (la isla, el creador) también provocan reacciones.
+			_scan_dice()
 
 	# 1. Atención automática de los avatares hacia piezas agarradas o dados rodando.
 	if seats != null:
@@ -528,6 +606,8 @@ func _process(delta: float) -> void:
 				if is_instance_valid(die) and (not die.sleeping or die.is_forced_rolling()):
 					seats.set_focus_target(die.global_position, 0.35)
 					break
+
+	_react_to_turns()
 
 	# 2. Envío a 10 Hz del puntero 3D local cuando hay partida online activa.
 	_cursor_send_timer += delta

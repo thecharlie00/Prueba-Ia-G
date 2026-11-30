@@ -4,7 +4,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform float grain = 0.02;
-uniform float vignette = 0.2;
+uniform float vignette = 0.3;
 // 0 deja el grano quieto (opción «Reducir animaciones»).
 uniform float animate = 1.0;
 
