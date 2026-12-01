@@ -6,7 +6,10 @@ extends Node3D
 ## Es puramente visual: no tiene colisiones ni interfiere con Jolt Physics.
 
 const BODY_HEIGHT := 1.25
-const AVATAR_CLEARANCE := 0.6
+const AVATAR_CLEARANCE := 0.7
+## Los personajes son protagonistas (como en Liar's Bar): más grandes que una persona a escala
+## para que asomen bien por encima de la mesa desde la cámara de juego.
+const AVATAR_SCALE := 1.22
 
 var seats: Array[Dictionary] = []
 var active := -1
@@ -433,6 +436,7 @@ func _build_avatar(seat: Dictionary) -> void:
 	if target.distance_to(position) > 0.01:
 		root.look_at(target, Vector3.UP)
 	_avatars.append(root)
+	root.scale = Vector3.ONE * AVATAR_SCALE
 
 	var color: Color = seat.get("color", Palette.SUN)
 	var is_bot: bool = seat.get("bot", false) == true
@@ -672,4 +676,6 @@ func _label(text: String, size: int) -> Label3D:
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.render_priority = 2
+	# Cuelga del personaje, que está agrandado: el rótulo conserva su tamaño de siempre.
+	label.scale = Vector3.ONE / AVATAR_SCALE
 	return label

@@ -33,6 +33,10 @@ const SUN := Palette.SUN
 const SUN_LIGHT := Palette.SUN_LIGHT
 const MUTED := Palette.MUTED
 const LAVENDER := Palette.LAVENDER
+## «Noche de juegos» (docs/ARTE.md): la habitación en penumbra suave y la mesa bajo una
+## lámpara cálida. Así la mesa y los personajes son el centro de cada captura.
+const MOOD_AMBIENT := 0.36
+const MOOD_SUN := 0.28
 ## Etiquetas con este tamaño de letra o más usan la fuente de titulares.
 const DISPLAY_SIZE := 22
 
@@ -325,8 +329,9 @@ func _apply_palette(environment: Environment) -> void:
 	environment.background_color = SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = AMBIENT
-	# Mucha luz ambiente clara: el lado en sombra conserva su color (nada de negros).
-	environment.ambient_light_energy = 0.56
+	# Noche de juegos: luz ambiente suave (el lado en sombra conserva su color, nada de
+	# negros) para que la lámpara de la mesa haga de foco cálido.
+	environment.ambient_light_energy = MOOD_AMBIENT
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 
 
@@ -335,7 +340,7 @@ func _style_sun(light: DirectionalLight3D) -> void:
 		return
 	light.set_meta(DONE_META, true)
 	light.light_color = SUNLIGHT
-	light.light_energy = 0.52
+	light.light_energy = MOOD_SUN
 	light.shadow_opacity = 0.42
 	light.shadow_blur = 2.2
 	light.shadow_bias = maxf(light.shadow_bias, 0.08)
